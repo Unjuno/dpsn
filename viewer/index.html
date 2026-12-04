@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DPSN | Learning Observatory</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#101820;color:#e2e8f0}*{box-sizing:border-box}
+body{margin:0;padding:24px;max-width:1360px;margin-inline:auto}h1{font-size:22px;margin:0}p{color:#aebccc;font-size:13px}
+.controls,.metrics{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}button,input,select{font:inherit;background:#172633;color:inherit;border:1px solid #415566;border-radius:6px;padding:8px}button{cursor:pointer}button:disabled{opacity:.5}
+input[type=range]{flex:1;min-width:120px;padding:0}input[type=file]{max-width:260px}
+.panel{border:1px solid #334958;border-radius:10px;background:#111e29;padding:12px}
+.layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px}
+canvas{width:100%;display:block;touch-action:none}#graph{height:440px;cursor:grab}#chart{height:260px}
+.metric{padding:8px 16px;border:1px solid #334958;border-radius:8px;min-width:120px}.metric span{display:block;font-size:11px;color:#aebccc}.metric b{font-size:19px;font-variant-numeric:tabular-nums}
+small,#status{color:#aebccc}#status{overflow-wrap:anywhere}.blue{color:#38bdf8}.red{color:#fb7185}.amber{color:#fbbf24}
+@media(max-width:760px){body{padding:12px}.layout{grid-template-columns:1fr}#graph{height:330px}}
+</style>
+</head>
+<body>
+<h1>DPSN / Learning Observatory</h1>
+<p>Recorded neural dynamics · real tensor measurements · fixed geometry</p>
+<div class="controls">
+<input id="file" type="file" accept=".jsonl,.ndjson,text/plain">
+<input id="path" value="../runs/xor.jsonl" aria-label="Recording URL">
+<button id="live">Connect / follow</button><button id="disconnect">Disconnect</button>
+<span id="status" role="status">Load a recording or connect to the local HTTP server.</span>
+</div>
+<div class="controls">
+<button id="play">Play</button><button id="back">◀ Step</button><button id="forward">Step ▶</button>
+<input id="time" type="range" min="0" max="0" value="0" aria-label="Recorded frame">
+<select id="mode" aria-label="Edge signal"><option value="weight">Weight</option><option value="gradient">Gradient</option><option value="delta">Optimizer delta</option></select>
+<select id="speed" aria-label="Playback speed"><option value="1000">1 frame/s</option><option value="200" selected>5 frames/s</option><option value="50">20 frames/s</option></select>
+</div>
+<div class="metrics">
+<div class="metric"><span>STEP</span><b id="step">—</b></div>
+<div class="metric"><span>PROBE ACCURACY</span><b id="acc">—</b></div>
+<div class="metric"><span>PROBE LOSS</span><b id="loss">—</b></div>
+<div class="metric"><span>TRAIN LOSS (PRE)</span><b id="train">—</b></div>
+</div>
+<div class="layout">
+<section class="panel"><b>Parameter skeleton</b><canvas id="graph"></canvas>
+<small><span class="blue">Positive</span> / <span class="red">Negative</span> · <span class="amber">Node size: activation</span> · drag to rotate</small><p id="scale"></p><small id="selection">Click a node or edge to inspect its recorded value.</small></section>
+<section class="panel"><b>Fixed probe performance</b><canvas id="chart"></canvas><small>Teal: accuracy, scale 0–1. Dashed: selected step.</small><p id="meta"></p></section>
+</div>
+<script src="viewer.js"></script>
+</body>
+</html>
